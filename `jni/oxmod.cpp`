@@ -1,0 +1,13 @@
+#include <jni.h>
+#include <android/log.h>
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO,"oxmod",__VA_ARGS__)
+
+static float gData[0];
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_oxmod_launcher_MainActivity_nativeUpdate(JNIEnv*, jclass, jint w, jint h) {}
+
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_oxmod_launcher_MainActivity_nativeGetData(JNIEnv* e, jclass) {
+    return e->NewFloatArray(0);
+}
