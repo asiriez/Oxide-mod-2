@@ -1,0 +1,2 @@
+с workflow_dispatch
+  – шаг run chmod +x build.sh && ./build.sh
