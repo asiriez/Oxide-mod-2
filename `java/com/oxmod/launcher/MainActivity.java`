@@ -1,0 +1,44 @@
+package com.oxmod.launcher;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.PixelFormat;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.WindowManager;
+
+public class MainActivity extends Activity {
+    static { System.loadLibrary("oxmod"); }
+    public static native void nativeUpdate(int w, int h);
+    public static native float[] nativeGetData();
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (!Settings.canDrawOverlays(this)) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + getPackageName())));
+        }
+        EspView v = new EspView(this);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                                        : WindowManager.LayoutParams.TYPE_PHONE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.START;
+        ((WindowManager) getSystemService(WINDOW_SERVICE)).addView(v, lp);
+
+        new Thread(() -> {
+            while (true) {
+                nativeUpdate(v.getWidth(), v.getHeight());
+                try { Thread.sleep(16); } catch (InterruptedException e) { return; }
+            }
+        }).start();
+    }
+}
